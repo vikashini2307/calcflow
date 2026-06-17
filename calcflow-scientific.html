@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CalcFlow Scientific — Precision Math for Technical Minds</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* =========================================================
+   TOKENS & THEME
+   ========================================================= */
+:root {
+  --bg:          #080C18;
+  --bg2:         #0C1020;
+  --bg3:         #111628;
+  --surface:     #161D30;
+  --surface2:    #1C2540;
+  --surface3:    #222D4A;
+  --border:      rgba(255,255,255,.06);
+  --border2:     rgba(255,255,255,.11);
+  --border3:     rgba(255,255,255,.18);
+  --text:        #E6E9FF;
+  --text2:       #8A93C4;
+  --text3:       #505880;
+  --accent:      #5B6BFF;
+  --accent2:     #7A88FF;
+  --accent3:     #9AAAFF;
+  --accent-glow: rgba(91,107,255,.28);
+  --green:       #1ECC9A;
+  --green-dim:   rgba(30,204,154,.15);
+  --red:         #FF5C72;
+  --red-dim:     rgba(255,92,114,.12);
+  --amber:       #FFAA3C;
+  --amber-dim:   rgba(255,170,60,.12);
+  --cyan:        #22D4F5;
+  --purple:      #B87CFF;
+  --radius-xs:   6px;
+  --radius-sm:   9px;
+  --radius:      14px;
+  --radius-lg:   20px;
+  --radius-xl:   28px;
+  --shadow-sm:   0 2px 8px rgba(0,0,0,.4);
+  --shadow:      0 8px 32px rgba(0,0,0,.5);
+  --shadow-lg:   0 24px 64px rgba(0,0,0,.6);
+  --font-display:'DM Sans', sans-serif;
+  --font-body:   'Inter', sans-serif;
+  --font-mono:   'JetBrains Mono', monospace;
+  --transition:  .18s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="light"] {
+  --bg:          #F0F2FF;
+  --bg2:         #E8EAFF;
+  --bg3:         #DDE0FF;
+  --surface:     #FFFFFF;
+  --surface2:    #F2F4FF;
+  --surface3:    #E8EBFF;
+  --border:      rgba(0,0,0,.06);
+  --border2:     rgba(0,0,0,.10);
+  --border3:     rgba(0,0,0,.16);
+  --text:        #0C1028;
+  --text2:       #434A72;
+  --text3:       #8890B8;
+  --accent:      #3D50FF;
+  --accent2:     #5B6BFF;
+  --accent3:     #7A88FF;
+  --accent-glow: rgba(61,80,255,.18);
+  --green:       #0DAF82;
+  --green-dim:   rgba(13,175,130,.12);
+  --red:         #E0344A;
+  --red-dim:     rgba(224,52,74,.1);
+  --amber:       #D98A00;
+  --amber-dim:   rgba(217,138,0,.1);
+  --shadow-sm:   0 2px 8px rgba(0,0,0,.06);
+  --shadow:      0 8px 32px rgba(0,0,0,.1);
+  --shadow-lg:   0 24px 64px rgba(0,0,0,.16);
+}
+
+/* =========================================================
+   RESET & BASE
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  overflow-x:hidden;
+  transition:background .3s,color .3s;
+}
+img{max-width:100%;display:block}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+code{font-family:var(--font-mono);font-size:.85em;background:var(--surface2);padding:.1em .35em;border-radius:4px}
+
+/* Skip link */
+.skip-link{
+  position:fixed;top:-100%;left:1rem;z-index:9999;
+  background:var(--accent);color:#fff;
+  padding:.6rem 1.2rem;border-radius:0 0 var(--radius-sm) var(--radius-sm);
+  font-weight:600;font-size:.9rem;
+  transition:top .2s;
+}
+.skip-link:focus{top:0}
+
+/* =========================================================
+   TYPOGRAPHY
+   ========================================================= */
+.display-xl{
+  font-family:var(--font-display);
+  font-size:clamp(2.5rem,5.5vw,4.8rem);
+  font-weight:700;line-height:1.08;letter-spacing:-.035em;
+}
+.display-lg{
+  font-family:var(--font-display);
+  font-size:clamp(1.9rem,3.5vw,3.2rem);
+  font-weight:700;line-height:1.12;letter-spacing:-.028em;
+}
+.display-md{
+  font-family:var(--font-display);
+  font-size:clamp(1.3rem,2.5vw,2rem);
+  font-weight:600;line-height:1.2;
+}
+.body-lg{font-size:clamp(1rem,1.3vw,1.15rem);color:var(--text2);line-height:1.75}
+.body-sm{font-size:.875rem;color:var(--text2)}
+.label{font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.mono{font-family:var(--font-mono)}
+
+/* =========================================================
+   LAYOUT
+   ========================================================= */
+.container{width:100%;max-width:1160px;margin:0 auto;padding:0 1.5rem}
+.section{padding:clamp(5rem,9vw,8rem) 0}
+.section-header{text-align:center;margin-bottom:clamp(3rem,6vw,5rem)}
+.section-header .label{margin-bottom:.75rem;display:block}
+.section-header p{margin-top:1rem;max-width:48ch;margin-left:auto;margin-right:auto}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:2rem;align-items:center}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem}
+.grid-6{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem}
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes glow-pulse{0%,100%{opacity:.45}50%{opacity:.9}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes badge-in{from{opacity:0;transform:scale(.84) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+@keyframes gradient-shift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes key-flash{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes slide-down{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+
+@media(prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* =========================================================
+   BACKGROUND
+   ========================================================= */
+.bg-mesh{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-mesh::before,.bg-mesh::after{
+  content:'';position:absolute;border-radius:50%;filter:blur(110px);
+  animation:glow-pulse 7s ease-in-out infinite;
+}
+.bg-mesh::before{
+  width:680px;height:680px;
+  background:radial-gradient(circle,rgba(91,107,255,.11) 0%,transparent 70%);
+  top:-250px;right:-120px;
+}
+.bg-mesh::after{
+  width:540px;height:540px;
+  background:radial-gradient(circle,rgba(30,204,154,.06) 0%,transparent 70%);
+  bottom:-80px;left:-100px;animation-delay:3.5s;
+}
+[data-theme="light"] .bg-mesh::before{background:radial-gradient(circle,rgba(91,107,255,.07) 0%,transparent 70%)}
+[data-theme="light"] .bg-mesh::after{background:radial-gradient(circle,rgba(13,175,130,.05) 0%,transparent 70%)}
+
+/* =========================================================
+   NAVBAR
+   ========================================================= */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  height:64px;display:flex;align-items:center;
+  border-bottom:1px solid transparent;
+  transition:background var(--transition),border-color var(--transition),backdrop-filter var(--transition);
+}
+.navbar.scrolled{
+  background:rgba(8,12,24,.88);
+  border-color:var(--border);
+  backdrop-filter:blur(22px);
+}
+[data-theme="light"] .navbar.scrolled{background:rgba(240,242,255,.9)}
+.navbar .container{display:flex;align-items:center;justify-content:space-between;width:100%}
+.nav-brand{display:flex;align-items:center;gap:.6rem;font-family:var(--font-display);font-weight:700;font-size:1.2rem}
+.brand-icon{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--accent),var(--green));
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+}
+.nav-links{display:flex;align-items:center;gap:1.8rem}
+.nav-links a{
+  font-size:.875rem;color:var(--text2);
+  transition:color var(--transition);
+  position:relative;padding:.25rem 0;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;
+  background:var(--accent);border-radius:2px;
+  transition:width var(--transition);
+}
+.nav-links a:hover{color:var(--text)}
+.nav-links a.active{color:var(--text)}
+.nav-links a.active::after{width:100%}
+.nav-actions{display:flex;align-items:center;gap:.6rem}
+.btn-icon{
+  width:36px;height:36px;border-radius:9px;
+  background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  transition:background var(--transition),border-color var(--transition),color var(--transition);
+  color:var(--text2);flex-shrink:0;
+}
+.btn-icon:hover{background:var(--surface2);border-color:var(--border2);color:var(--text)}
+.btn-primary{
+  padding:.5rem 1.1rem;border-radius:9px;
+  background:var(--accent);color:#fff;
+  font-size:.84rem;font-weight:600;
+  transition:background var(--transition),box-shadow var(--transition),transform var(--transition);
+}
+.btn-primary:hover{background:var(--accent2);box-shadow:0 0 24px var(--accent-glow);transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0)}
+.nav-hamburger{display:none;flex-direction:column;gap:5px;width:30px;padding:4px}
+.nav-hamburger span{display:block;height:2px;background:var(--text);border-radius:2px;transition:var(--transition)}
+.mobile-nav{
+  display:none;position:fixed;top:64px;left:0;right:0;z-index:999;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:1.5rem;flex-direction:column;gap:.5rem;
+  animation:slide-down .2s ease;
+}
+.mobile-nav.open{display:flex}
+.mobile-nav a{
+  font-size:.95rem;color:var(--text2);
+  padding:.65rem .75rem;border-radius:var(--radius-sm);
+  transition:background var(--transition),color var(--transition);
+}
+.mobile-nav a:hover{background:var(--surface);color:var(--text)}
+@media(max-width:780px){
+  .nav-links{display:none}
+  .nav-hamburger{display:flex}
+  .nav-actions .btn-primary{display:none}
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding:calc(64px + 4rem) 0 5rem;
+  position:relative;z-index:1;
+}
+.hero-inner{
+  display:grid;
+  grid-template-columns:1.1fr 1fr;
+  gap:5rem;align-items:center;width:100%;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:var(--surface);border:1px solid var(--border2);
+  padding:.3rem .75rem;border-radius:100px;
+  font-size:.78rem;font-weight:500;color:var(--accent3);
+  margin-bottom:1.5rem;
+}
+.hero-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:glow-pulse 2s infinite}
+.hero h1{margin-bottom:1.25rem}
+.hero h1 .accent-text{
+  background:linear-gradient(120deg,var(--accent2) 0%,var(--cyan) 50%,var(--green) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  background-size:200% 100%;
+  animation:gradient-shift 5s ease infinite;
+}
+.hero-sub{margin-bottom:2.25rem;max-width:44ch}
+.hero-ctas{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
+.btn-lg{
+  padding:.75rem 1.65rem;border-radius:12px;font-size:.95rem;font-weight:600;
+  transition:all var(--transition);display:inline-flex;align-items:center;gap:.4rem;
+}
+.btn-accent{
+  background:var(--accent);color:#fff;
+  box-shadow:0 4px 22px var(--accent-glow);
+}
+.btn-accent:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 8px 32px var(--accent-glow)}
+.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--surface2);border-color:var(--accent);transform:translateY(-2px)}
+.hero-stats{
+  display:flex;flex-wrap:wrap;gap:.65rem;margin-top:2rem;
+}
+.stat-badge{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:var(--surface);border:1px solid var(--border);
+  padding:.3rem .7rem;border-radius:100px;
+  font-size:.76rem;color:var(--text2);font-weight:500;
+  animation:badge-in .5s ease backwards;
+}
+.stat-badge .si{font-size:.8rem;color:var(--accent2)}
+.stat-badge:nth-child(2){animation-delay:.08s}
+.stat-badge:nth-child(3){animation-delay:.16s}
+.stat-badge:nth-child(4){animation-delay:.24s}
+.stat-badge:nth-child(5){animation-delay:.32s}
+
+/* Hero preview */
+.hero-preview{position:relative;display:flex;justify-content:center;align-items:center}
+.hero-glow{
+  position:absolute;width:440px;height:440px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent-glow) 0%,transparent 70%);
+  filter:blur(44px);pointer-events:none;z-index:0;
+  animation:glow-pulse 4.5s ease-in-out infinite;
+}
+.calc-preview-wrap{
+  position:relative;z-index:1;
+  animation:float 5.5s ease-in-out infinite;
+  width:100%;max-width:360px;
+}
+/* Mini calc preview in hero */
+.mini-calc{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow-lg),0 0 0 1px var(--border);
+  overflow:hidden;
+}
+.mini-calc-screen{
+  background:var(--bg);
+  padding:1.25rem 1.5rem 1rem;
+  border-bottom:1px solid var(--border);
+}
+.mini-tag{
+  display:inline-flex;align-items:center;gap:.35rem;
+  font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent2);margin-bottom:.75rem;
+  background:rgba(91,107,255,.12);padding:.25rem .6rem;border-radius:100px;
+}
+.mini-tag .dot{width:5px;height:5px;border-radius:50%;background:var(--accent2)}
+.mini-calc-expr{font-size:.72rem;color:var(--text3);font-family:var(--font-mono);min-height:1.2rem;margin-bottom:.2rem}
+.mini-calc-result{font-family:var(--font-mono);font-size:2rem;font-weight:500;color:var(--green);letter-spacing:-.02em}
+.mini-calc-fn-row{
+  display:flex;gap:4px;padding:.75rem .75rem .4rem;flex-wrap:wrap;
+}
+.mini-fn{
+  padding:.3rem .55rem;border-radius:6px;
+  font-size:.65rem;font-weight:600;font-family:var(--font-mono);
+  color:var(--accent2);
+  background:rgba(91,107,255,.1);border:1px solid rgba(91,107,255,.18);
+  letter-spacing:.02em;
+}
+.mini-calc-btns{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  background:var(--border);
+}
+.mini-btn{
+  background:var(--surface);padding:.65rem .5rem;
+  font-size:.75rem;font-weight:500;color:var(--text2);
+  text-align:center;font-family:var(--font-mono);
+}
+.mini-btn.sci{color:var(--cyan);font-size:.66rem}
+.mini-btn.op{color:var(--accent);font-weight:600;background:rgba(91,107,255,.06)}
+.mini-btn.zero{grid-column:span 2}
+.mini-btn.eq{background:var(--accent);color:#fff}
+
+@media(max-width:920px){
+  .hero-inner{grid-template-columns:1fr}
+  .hero-preview{order:-1;margin-bottom:1rem}
+  .calc-preview-wrap{max-width:300px}
+}
+@media(max-width:480px){
+  .hero-ctas{flex-direction:column;align-items:flex-start}
+  .btn-lg{width:100%;justify-content:center}
+}
+
+/* =========================================================
+   IDEAL FOR (use-cases row)
+   ========================================================= */
+.use-cases{
+  position:relative;z-index:1;
+  padding:3rem 0 5rem;
+}
+.use-cases-inner{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:1rem;
+}
+.use-case-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.5rem 1.25rem;
+  display:flex;flex-direction:column;gap:.75rem;
+  transition:transform var(--transition),border-color var(--transition),box-shadow var(--transition);
+}
+.use-case-card:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:var(--shadow-sm)}
+.use-case-icon{font-size:1.6rem;line-height:1}
+.use-case-card h4{font-family:var(--font-display);font-size:.9rem;font-weight:600}
+.use-case-card p{font-size:.8rem;color:var(--text2);line-height:1.55}
+
+/* =========================================================
+   FEATURES
+   ========================================================= */
+.features{background:var(--bg2);position:relative;z-index:1}
+.feature-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.75rem;
+  transition:transform var(--transition),box-shadow var(--transition),border-color var(--transition);
+  position:relative;overflow:hidden;
+}
+.feature-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--border2)}
+.feature-card.featured{
+  border-color:rgba(91,107,255,.35);
+  background:linear-gradient(135deg,var(--surface) 0%,rgba(91,107,255,.07) 100%);
+}
+.feature-card.featured::before{
+  content:'';position:absolute;inset:0;border-radius:var(--radius);
+  background:linear-gradient(135deg,rgba(91,107,255,.12),rgba(30,204,154,.07),rgba(91,107,255,.12));
+  background-size:200% 200%;
+  animation:gradient-shift 5s ease infinite;
+  z-index:0;
+}
+.feature-card.featured > *{position:relative;z-index:1}
+.feature-icon{
+  width:42px;height:42px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:1.2rem;
+  background:linear-gradient(135deg,rgba(91,107,255,.15),rgba(91,107,255,.05));
+  border:1px solid rgba(91,107,255,.2);
+}
+.feature-icon svg{width:20px;height:20px;stroke:var(--accent2)}
+.feature-card h3{font-family:var(--font-display);font-size:.98rem;font-weight:600;margin-bottom:.45rem}
+.feature-card p{font-size:.86rem;color:var(--text2);line-height:1.6}
+
+/* =========================================================
+   CALCULATOR SECTION
+   ========================================================= */
+.calculator-section{position:relative;z-index:1;background:var(--bg3)}
+.calc-outer{max-width:1000px;margin:0 auto}
+
+/* Main Calc */
+.calc-main{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:var(--radius-xl);
+  overflow:hidden;
+  box-shadow:var(--shadow-lg),0 0 80px var(--accent-glow);
+}
+
+/* Screen */
+.calc-screen{
+  background:var(--bg);
+  padding:1.25rem 1.5rem 1rem;
+  border-bottom:1px solid var(--border);
+}
+.calc-screen-top{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:.6rem;
+}
+.calc-mode-pills{display:flex;gap:.35rem}
+.mode-pill{
+  padding:.22rem .65rem;border-radius:100px;
+  font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  border:1px solid var(--border2);color:var(--text3);
+  transition:all var(--transition);cursor:pointer;
+}
+.mode-pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.calc-screen-right{display:flex;align-items:center;gap:.5rem}
+.deg-rad-toggle{
+  padding:.2rem .55rem;border-radius:100px;
+  font-size:.68rem;font-weight:600;letter-spacing:.05em;
+  background:var(--surface2);border:1px solid var(--border2);color:var(--text2);
+  transition:all var(--transition);cursor:pointer;
+}
+.deg-rad-toggle:hover{border-color:var(--border3);color:var(--text)}
+.btn-copy{
+  font-size:.68rem;font-weight:500;color:var(--text3);
+  padding:.22rem .6rem;border-radius:6px;
+  background:var(--surface2);border:1px solid var(--border);
+  transition:all var(--transition);display:flex;align-items:center;gap:.3rem;
+  white-space:nowrap;
+}
+.btn-copy:hover{color:var(--accent2);border-color:var(--accent)}
+.btn-copy.copied{color:var(--green);border-color:var(--green)}
+.calc-expr{
+  font-family:var(--font-mono);font-size:.8rem;
+  color:var(--text3);min-height:1.2rem;
+  word-break:break-all;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;
+  transition:color var(--transition);
+}
+.calc-display{
+  font-family:var(--font-mono);
+  font-size:clamp(1.7rem,4.5vw,2.6rem);
+  font-weight:500;color:var(--text);
+  letter-spacing:-.03em;line-height:1.2;
+  word-break:break-all;margin-top:.2rem;
+  transition:color var(--transition);
+}
+.calc-display.error{color:var(--red)}
+.calc-display.result{color:var(--green)}
+.calc-memory-bar{
+  display:flex;align-items:center;gap:.4rem;
+  margin-top:.5rem;flex-wrap:wrap;
+}
+.mem-indicator{
+  font-size:.65rem;font-weight:600;letter-spacing:.06em;
+  color:var(--cyan);font-family:var(--font-mono);
+  background:rgba(34,212,245,.1);border:1px solid rgba(34,212,245,.2);
+  padding:.15rem .45rem;border-radius:4px;
+  display:none;
+}
+.mem-indicator.visible{display:block}
+
+/* Button grid */
+.calc-body{display:flex;flex-direction:column}
+.calc-sci-panel{
+  padding:.75rem .75rem .5rem;
+  border-bottom:1px solid var(--border);
+  display:grid;
+  grid-template-columns:repeat(10,1fr);
+  gap:3px;
+}
+.calc-sci-panel.hidden{display:none}
+.calc-standard-panel{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:1px;
+  background:var(--border);
+}
+
+/* Buttons base */
+.cb{
+  background:var(--surface);
+  font-size:.9rem;font-weight:500;
+  font-family:var(--font-mono);
+  color:var(--text);
+  display:flex;align-items:center;justify-content:center;
+  transition:background var(--transition),color var(--transition),box-shadow var(--transition);
+  position:relative;overflow:hidden;
+  user-select:none;-webkit-tap-highlight-color:transparent;
+  min-height:54px;
+  cursor:pointer;border:none;
+}
+.cb:hover{background:var(--surface2)}
+.cb:active{background:var(--surface3)}
+
+/* Standard panel button types */
+.calc-standard-panel .cb{padding:.8rem .4rem}
+.cb.fn{color:var(--accent2);font-size:.82rem}
+.cb.op{
+  color:var(--accent);font-weight:600;font-size:1rem;
+  background:rgba(91,107,255,.07);
+}
+.cb.op:hover{background:rgba(91,107,255,.14)}
+.cb.clear{color:var(--red);font-size:.82rem}
+.cb.del{color:var(--amber);font-size:.82rem}
+.cb.eq{
+  background:var(--accent);color:#fff;font-size:1.2rem;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15);
+  grid-row:span 2;
+}
+.cb.eq:hover{background:var(--accent2)}
+.cb.zero{grid-column:span 2}
+.cb.wide{grid-column:span 2}
+
+/* Sci panel buttons */
+.csb{
+  background:rgba(91,107,255,.06);
+  border:1px solid rgba(91,107,255,.12);
+  border-radius:var(--radius-xs);
+  padding:.45rem .2rem;
+  font-size:.68rem;font-weight:600;
+  font-family:var(--font-mono);
+  color:var(--accent3);
+  display:flex;align-items:center;justify-content:center;
+  transition:all var(--transition);
+  position:relative;overflow:hidden;
+  user-select:none;-webkit-tap-highlight-color:transparent;
+  cursor:pointer;border:none;min-height:36px;
+  letter-spacing:.01em;
+}
+.csb:hover{background:rgba(91,107,255,.15);border-color:rgba(91,107,255,.25);color:var(--accent2)}
+.csb:active{background:rgba(91,107,255,.22)}
+.csb.trig{color:var(--cyan);background:rgba(34,212,245,.06);border-color:rgba(34,212,245,.14)}
+.csb.trig:hover{background:rgba(34,212,245,.15);border-color:rgba(34,212,245,.26)}
+.csb.const{color:var(--green);background:rgba(30,204,154,.06);border-color:rgba(30,204,154,.14)}
+.csb.const:hover{background:rgba(30,204,154,.15);border-color:rgba(30,204,154,.26)}
+.csb.mem{color:var(--amber);background:rgba(255,170,60,.06);border-color:rgba(255,170,60,.14)}
+.csb.mem:hover{background:rgba(255,170,60,.15);border-color:rgba(255,170,60,.26)}
+.csb.inv{
+  color:var(--purple);background:rgba(184,124,255,.06);border-color:rgba(184,124,255,.14);
+}
+.csb.inv:hover{background:rgba(184,124,255,.15);border-color:rgba(184,124,255,.26)}
+.csb.second-active{
+  background:rgba(184,124,255,.18)!important;
+  border-color:rgba(184,124,255,.35)!important;
+  color:var(--purple)!important;
+}
+
+/* Ripple */
+.ripple-el{
+  position:absolute;border-radius:50%;
+  background:rgba(255,255,255,.16);
+  transform:scale(0);animation:ripple .5s linear;pointer-events:none;
+}
+.cb.eq .ripple-el{background:rgba(255,255,255,.22)}
+.cb.key-active{background:var(--surface2)!important}
+.csb.key-active{background:rgba(91,107,255,.22)!important}
+
+/* =========================================================
+   KEYBOARD HINTS TOOLTIP
+   ========================================================= */
+.kb-hints{
+  display:flex;flex-wrap:wrap;gap:.4rem;
+  padding:.75rem 1rem;
+  border-top:1px solid var(--border);
+  background:var(--bg);
+}
+.kb-hint{
+  display:inline-flex;align-items:center;gap:.3rem;
+  font-size:.64rem;color:var(--text3);font-family:var(--font-mono);
+}
+.kb-key{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:4px;padding:.05rem .3rem;
+  font-size:.62rem;color:var(--text2);min-width:20px;
+}
+
+/* =========================================================
+   CALC LAYOUT — TWO COLUMN
+   ========================================================= */
+.calc-layout{
+  display:grid;
+  grid-template-columns:1fr 320px;
+  gap:1.5rem;align-items:start;
+}
+@media(max-width:840px){.calc-layout{grid-template-columns:1fr}}
+@media(max-width:600px){
+  .calc-sci-panel{grid-template-columns:repeat(5,1fr)}
+  .csb{font-size:.62rem;min-height:34px}
+}
+
+/* History sidebar */
+.calc-sidebar{display:flex;flex-direction:column;gap:1rem}
+.calc-history{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+}
+.history-header{
+  padding:.9rem 1.1rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.history-header-left{display:flex;align-items:center;gap:.5rem}
+.history-header-left svg{color:var(--text3)}
+.history-header span{font-size:.82rem;font-weight:600;color:var(--text2)}
+.btn-clear-hist{font-size:.72rem;color:var(--text3);transition:color var(--transition)}
+.btn-clear-hist:hover{color:var(--red)}
+.history-list{max-height:320px;overflow-y:auto;padding:.4rem;scrollbar-width:thin;scrollbar-color:var(--surface2) transparent}
+.history-empty{
+  padding:2.5rem 1rem;text-align:center;
+  font-size:.82rem;color:var(--text3);
+}
+.history-empty svg{margin:0 auto 1rem;opacity:.25}
+.history-empty p{line-height:1.6}
+.history-item{
+  padding:.65rem .9rem;border-radius:9px;
+  border:1px solid transparent;
+  transition:background var(--transition),border-color var(--transition);
+  cursor:pointer;margin-bottom:2px;
+}
+.history-item:hover{background:var(--surface2);border-color:var(--border)}
+.history-item:hover .history-use{opacity:1}
+.history-expr{font-size:.72rem;color:var(--text3);font-family:var(--font-mono);word-break:break-all}
+.history-result{font-size:.95rem;font-weight:600;color:var(--green);font-family:var(--font-mono)}
+.history-use{font-size:.65rem;color:var(--accent2);opacity:0;transition:opacity var(--transition);margin-top:.15rem}
+
+/* Memory card */
+.memory-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+}
+.memory-header{
+  padding:.9rem 1.1rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:.5rem;
+}
+.memory-header span{font-size:.82rem;font-weight:600;color:var(--text2)}
+.memory-value{
+  padding:.75rem 1.1rem;
+  font-family:var(--font-mono);font-size:1.1rem;font-weight:600;
+  color:var(--cyan);
+}
+.memory-value.empty{color:var(--text3);font-size:.85rem;font-weight:400;font-family:var(--font-body)}
+
+/* =========================================================
+   WHY US
+   ========================================================= */
+.why-us{background:var(--bg2);position:relative;z-index:1}
+.compare-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:2rem;
+  transition:transform var(--transition),box-shadow var(--transition);
+}
+.compare-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.compare-card.winner{
+  border-color:rgba(91,107,255,.3);
+  background:linear-gradient(160deg,var(--surface) 0%,rgba(91,107,255,.07) 100%);
+}
+.compare-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.5rem}
+.compare-icon{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+}
+.compare-icon.good{background:var(--green-dim);border:1px solid rgba(30,204,154,.2)}
+.compare-icon.meh{background:var(--amber-dim);border:1px solid rgba(255,170,60,.2)}
+.compare-icon.bad{background:var(--red-dim);border:1px solid rgba(255,92,114,.2)}
+.compare-card h3{font-family:var(--font-display);font-size:1.02rem;font-weight:600}
+.compare-card .tag{
+  display:inline-block;font-size:.68rem;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;padding:.2rem .55rem;border-radius:100px;margin-bottom:1rem;
+}
+.tag-green{background:var(--green-dim);color:var(--green)}
+.tag-amber{background:var(--amber-dim);color:var(--amber)}
+.tag-red{background:var(--red-dim);color:var(--red)}
+.compare-list li{
+  display:flex;align-items:flex-start;gap:.55rem;
+  font-size:.85rem;color:var(--text2);margin-bottom:.6rem;line-height:1.5;
+}
+.compare-list .check{color:var(--green)}
+.compare-list .cross{color:var(--red)}
+.compare-list .meh-icon{color:var(--amber)}
+
+/* =========================================================
+   FAQ
+   ========================================================= */
+.faq-section{position:relative;z-index:1}
+.faq-list{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:.65rem}
+.faq-item{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;
+  transition:border-color var(--transition);
+}
+.faq-item.open{border-color:var(--border2)}
+.faq-q{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:1.2rem 1.4rem;text-align:left;
+  font-size:.92rem;font-weight:600;color:var(--text);
+  transition:color var(--transition);gap:1rem;
+}
+.faq-q:hover{color:var(--accent2)}
+.faq-chevron{
+  flex-shrink:0;width:20px;height:20px;border-radius:6px;
+  background:var(--surface2);display:flex;align-items:center;justify-content:center;
+  transition:background var(--transition),transform var(--transition);color:var(--text3);
+}
+.faq-item.open .faq-chevron{background:var(--accent);color:#fff;transform:rotate(180deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1)}
+.faq-a-inner{padding:0 1.4rem 1.2rem;font-size:.88rem;color:var(--text2);line-height:1.75}
+
+/* =========================================================
+   FINAL CTA
+   ========================================================= */
+.final-cta{background:var(--bg2);position:relative;z-index:1;overflow:hidden}
+.final-cta-inner{
+  text-align:center;position:relative;
+  padding:clamp(4rem,8vw,7rem) 0;
+}
+.final-cta-inner::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 700px 280px at 50% 50%,var(--accent-glow) 0%,transparent 70%);
+  pointer-events:none;
+}
+.final-cta-inner > *{position:relative}
+.final-cta h2{margin-bottom:1rem}
+.final-cta p{margin-bottom:2rem}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+footer{border-top:1px solid var(--border);padding:2.5rem 0;position:relative;z-index:1}
+.footer-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem}
+.footer-links{display:flex;gap:1.5rem;flex-wrap:wrap}
+.footer-links a{font-size:.82rem;color:var(--text3);transition:color var(--transition)}
+.footer-links a:hover{color:var(--text2)}
+.footer-copy{font-size:.78rem;color:var(--text3)}
+
+/* =========================================================
+   SCROLLBAR
+   ========================================================= */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:10px}
+</style>
+</head>
+<body>
+
+<a href="#calculator" class="skip-link">Skip to calculator</a>
+<div class="bg-mesh" aria-hidden="true"></div>
+
+<!-- NAVBAR -->
+<header>
+<nav class="navbar" id="navbar" aria-label="Main navigation">
+  <div class="container">
+    <a href="#" class="nav-brand" aria-label="CalcFlow Scientific home">
+      <div class="brand-icon" aria-hidden="true">⚡</div>
+      CalcFlow <span style="color:var(--accent3);font-size:.8em;font-weight:500;margin-left:.1rem">Scientific</span>
+    </a>
+    <ul class="nav-links" role="list">
+      <li><a href="#features" data-nav="features">Features</a></li>
+      <li><a href="#calculator" data-nav="calculator">Calculator</a></li>
+      <li><a href="#why-us" data-nav="why-us">Why Us</a></li>
+      <li><a href="#faq" data-nav="faq">FAQ</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-icon" id="theme-toggle" aria-label="Toggle dark/light theme" title="Toggle theme">
+        <svg id="theme-icon-dark" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+        <svg id="theme-icon-light" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <a href="#calculator" class="btn-primary">Open Calculator</a>
+      <button class="nav-hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+<div class="mobile-nav" id="mobile-nav" role="menu">
+  <a href="#features" role="menuitem">Features</a>
+  <a href="#calculator" role="menuitem">Calculator</a>
+  <a href="#why-us" role="menuitem">Why Us</a>
+  <a href="#faq" role="menuitem">FAQ</a>
+  <a href="#calculator" role="menuitem" style="color:var(--accent);font-weight:600">Open Calculator →</a>
+</div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="hero-eyebrow">
+          <span class="dot" aria-hidden="true"></span>
+          Precision computing for technical minds
+        </div>
+        <h1 id="hero-heading" class="display-xl">
+          Scientific<br>calculation,<br><span class="accent-text">reimagined.</span>
+        </h1>
+        <p class="body-lg hero-sub">
+          CalcFlow Scientific brings powers, logs, trig, roots, constants, and memory into a beautifully minimal, keyboard-first calculator. Built for engineers and students who need real answers fast.
+        </p>
+        <div class="hero-ctas">
+          <a href="#calculator" class="btn-lg btn-accent">Try it free →</a>
+          <a href="#features" class="btn-lg btn-ghost">See features</a>
+        </div>
+        <div class="hero-stats">
+          <span class="stat-badge"><span class="si">⚡</span>20+ scientific functions</span>
+          <span class="stat-badge"><span class="si">⌨️</span>Keyboard-first</span>
+          <span class="stat-badge"><span class="si">🔒</span>No eval()</span>
+          <span class="stat-badge"><span class="si">📱</span>Mobile responsive</span>
+          <span class="stat-badge"><span class="si">🌙</span>Dark & light mode</span>
+        </div>
+      </div>
+      <div class="hero-preview" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="calc-preview-wrap">
+          <div class="mini-calc" role="presentation">
+            <div class="mini-calc-screen">
+              <div class="mini-tag"><span class="dot"></span>Scientific Mode</div>
+              <div class="mini-calc-expr">sin(30°) × π + ln(e²)</div>
+              <div class="mini-calc-result">3.6416</div>
+            </div>
+            <div class="mini-calc-fn-row">
+              <div class="mini-fn">sin</div>
+              <div class="mini-fn">cos</div>
+              <div class="mini-fn">ln</div>
+              <div class="mini-fn">log</div>
+              <div class="mini-fn">x²</div>
+              <div class="mini-fn">√x</div>
+              <div class="mini-fn">π</div>
+              <div class="mini-fn">e</div>
+              <div class="mini-fn">n!</div>
+              <div class="mini-fn">2nd</div>
+            </div>
+            <div class="mini-calc-btns">
+              <div class="mini-btn sci">AC</div>
+              <div class="mini-btn sci">DEL</div>
+              <div class="mini-btn sci">%</div>
+              <div class="mini-btn op">÷</div>
+              <div class="mini-btn">7</div>
+              <div class="mini-btn">8</div>
+              <div class="mini-btn">9</div>
+              <div class="mini-btn op">×</div>
+              <div class="mini-btn">4</div>
+              <div class="mini-btn">5</div>
+              <div class="mini-btn">6</div>
+              <div class="mini-btn op">−</div>
+              <div class="mini-btn">1</div>
+              <div class="mini-btn">2</div>
+              <div class="mini-btn">3</div>
+              <div class="mini-btn op">+</div>
+              <div class="mini-btn zero">0</div>
+              <div class="mini-btn">.</div>
+              <div class="mini-btn eq">=</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="use-cases" aria-label="Ideal for">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="label">Ideal for</span>
+      <h2 class="display-md">Who uses CalcFlow Scientific?</h2>
+    </div>
+    <div class="use-cases-inner">
+      <div class="use-case-card reveal reveal-delay-1">
+        <div class="use-case-icon">🎓</div>
+        <h4>Engineering Students</h4>
+        <p>Powers, logs, trig, and parenthesis grouping cover every problem from thermodynamics to circuits.</p>
+      </div>
+      <div class="use-case-card reveal reveal-delay-2">
+        <div class="use-case-icon">📊</div>
+        <h4>Data Science Learners</h4>
+        <p>Natural logarithms, exponentials, and root functions for loss curves, statistics, and quick model checks.</p>
+      </div>
+      <div class="use-case-card reveal reveal-delay-3">
+        <div class="use-case-icon">📝</div>
+        <h4>Exam Prep</h4>
+        <p>GATE, JEE, GRE — drill scientific functions rapidly from a keyboard without hunting through menus.</p>
+      </div>
+      <div class="use-case-card reveal">
+        <div class="use-case-icon">💻</div>
+        <h4>Developers</h4>
+        <p>Bit arithmetic, modulo, factorials, and powers typed directly — no switching apps or browser tabs.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features section" id="features" aria-labelledby="features-heading">
+  <div class="container">
+    <header class="section-header reveal">
+      <span class="label">Features</span>
+      <h2 id="features-heading" class="display-lg">Built around how you think</h2>
+      <p class="body-lg">Every detail is intentional. 20+ scientific functions, safe custom parser, real-time expression preview, memory registers, and a design that gets out of your way.</p>
+    </header>
+    <div class="grid-6">
+      <article class="feature-card reveal featured">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>Real-time preview</h3>
+        <p>See the result as you type. Every expression resolves live — your answer is always one step ahead.</p>
+      </article>
+      <article class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 8h12M6 13l6 8 6-8"/></svg>
+        </div>
+        <h3>20+ scientific ops</h3>
+        <p>sin, cos, tan, log, ln, √, x², x³, xⁿ, e^x, 10^x, n!, |x|, mod, 1/x, π, e, and more — all in one layout.</p>
+      </article>
+      <article class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z"/></svg>
+        </div>
+        <h3>Full keyboard input</h3>
+        <p>Type naturally on desktop. Numbers, operators, Enter to evaluate, Escape to clear, Backspace to delete.</p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3>Safe parser, no eval()</h3>
+        <p>A custom recursive-descent parser handles every expression. Domain errors, division by zero, and invalid input are caught gracefully.</p>
+      </article>
+      <article class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3>Calculation history</h3>
+        <p>20 recent calculations saved in-session. Click any entry to restore the result and continue building on it.</p>
+      </article>
+      <article class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+        </div>
+        <h3>Memory registers</h3>
+        <p>MC, MR, M+, M− store and recall intermediate values across complex multi-step calculations.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="calculator-section section" id="calculator" aria-labelledby="calc-heading">
+  <div class="container">
+    <header class="section-header reveal">
+      <span class="label">The Calculator</span>
+      <h2 id="calc-heading" class="display-lg">Try it yourself</h2>
+      <p class="body-lg">Press <kbd style="font-family:var(--font-mono);background:var(--surface2);border:1px solid var(--border2);border-radius:5px;padding:.15em .4em;font-size:.85em">Enter</kbd> to evaluate, <kbd style="font-family:var(--font-mono);background:var(--surface2);border:1px solid var(--border2);border-radius:5px;padding:.15em .4em;font-size:.85em">Esc</kbd> to clear. Toggle Scientific / Standard for the right panel.</p>
+    </header>
+    <div class="calc-outer reveal">
+      <div class="calc-layout">
+
+        <!-- Main Calculator -->
+        <div class="calc-main" role="application" aria-label="CalcFlow Scientific calculator">
+
+          <!-- Screen -->
+          <div class="calc-screen">
+            <div class="calc-screen-top">
+              <div class="calc-mode-pills" role="group" aria-label="Calculator mode">
+                <button class="mode-pill active" id="mode-sci" aria-pressed="true">Scientific</button>
+                <button class="mode-pill" id="mode-std" aria-pressed="false">Standard</button>
+              </div>
+              <div class="calc-screen-right">
+                <button class="deg-rad-toggle" id="deg-rad" aria-label="Toggle degrees/radians">DEG</button>
+                <button class="btn-copy" id="btn-copy" aria-label="Copy result to clipboard">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  Copy
+                </button>
+              </div>
+            </div>
+            <div class="calc-expr" id="calc-expr" aria-live="polite" aria-label="Expression"></div>
+            <div class="calc-display" id="calc-display" aria-live="polite" aria-label="Result">0</div>
+            <div class="calc-memory-bar">
+              <span class="mem-indicator" id="mem-indicator">M</span>
+            </div>
+          </div>
+
+          <!-- Scientific panel -->
+          <div class="calc-sci-panel" id="sci-panel" role="group" aria-label="Scientific functions">
+            <!-- Row 1: memory + 2nd -->
+            <button class="csb mem" data-sci="MC"  aria-label="Memory clear">MC</button>
+            <button class="csb mem" data-sci="MR"  aria-label="Memory recall">MR</button>
+            <button class="csb mem" data-sci="M+"  aria-label="Memory add">M+</button>
+            <button class="csb mem" data-sci="M-"  aria-label="Memory subtract">M−</button>
+            <button class="csb inv" id="btn-2nd"   aria-label="Second function mode" aria-pressed="false">2nd</button>
+            <!-- Row 1 cont: inverse funcs toggle -->
+            <button class="csb" data-sci="x^y"    aria-label="x to the power y">xʸ</button>
+            <button class="csb" data-sci="x2"     aria-label="x squared" id="sci-x2">x²</button>
+            <button class="csb" data-sci="x3"     aria-label="x cubed"   id="sci-x3">x³</button>
+            <button class="csb" data-sci="sqrt"   aria-label="square root" id="sci-sqrt">√x</button>
+            <button class="csb" data-sci="cbrt"   aria-label="cube root"   id="sci-cbrt">∛x</button>
+            <!-- Row 2 -->
+            <button class="csb trig" data-sci="sin"  aria-label="sine"   id="sci-sin">sin</button>
+            <button class="csb trig" data-sci="cos"  aria-label="cosine" id="sci-cos">cos</button>
+            <button class="csb trig" data-sci="tan"  aria-label="tangent" id="sci-tan">tan</button>
+            <button class="csb" data-sci="log"  aria-label="log base 10" id="sci-log">log</button>
+            <button class="csb" data-sci="ln"   aria-label="natural log" id="sci-ln">ln</button>
+            <button class="csb" data-sci="exp"  aria-label="e to the power x" id="sci-exp">eˣ</button>
+            <button class="csb" data-sci="10x"  aria-label="10 to the power x" id="sci-10x">10ˣ</button>
+            <button class="csb" data-sci="fact" aria-label="factorial">n!</button>
+            <button class="csb" data-sci="abs"  aria-label="absolute value">|x|</button>
+            <button class="csb" data-sci="inv1" aria-label="1 divided by x">1/x</button>
+          </div>
+
+          <!-- Standard button grid -->
+          <div class="calc-body">
+            <div class="calc-standard-panel" role="group" aria-label="Standard calculator buttons">
+              <!-- Row 1 -->
+              <button class="cb fn clear" data-val="AC"  aria-label="All clear">AC</button>
+              <button class="cb fn"       data-val="("   aria-label="Open parenthesis">(</button>
+              <button class="cb fn"       data-val=")"   aria-label="Close parenthesis">)</button>
+              <button class="cb fn"       data-val="%"   aria-label="Percent">%</button>
+              <button class="cb op"       data-val="÷"   aria-label="Divide">÷</button>
+              <!-- Row 2 -->
+              <button class="cb fn del"   data-val="DEL" aria-label="Delete last">⌫</button>
+              <button class="cb fn"       data-val="±"   aria-label="Toggle sign">±</button>
+              <button class="cb fn"       data-val="mod" aria-label="Modulo">mod</button>
+              <button class="cb fn"       data-val="^"   aria-label="Power">^</button>
+              <button class="cb op"       data-val="×"   aria-label="Multiply">×</button>
+              <!-- Row 3 -->
+              <button class="cb"          data-val="7"   aria-label="7">7</button>
+              <button class="cb"          data-val="8"   aria-label="8">8</button>
+              <button class="cb"          data-val="9"   aria-label="9">9</button>
+              <button class="cb fn"       data-val="π"   aria-label="Pi">π</button>
+              <button class="cb op"       data-val="−"   aria-label="Subtract">−</button>
+              <!-- Row 4 -->
+              <button class="cb"          data-val="4"   aria-label="4">4</button>
+              <button class="cb"          data-val="5"   aria-label="5">5</button>
+              <button class="cb"          data-val="6"   aria-label="6">6</button>
+              <button class="cb fn"       data-val="e"   aria-label="Euler's number">e</button>
+              <button class="cb op"       data-val="+"   aria-label="Add">+</button>
+              <!-- Row 5 + 6 -->
+              <button class="cb"          data-val="1"   aria-label="1">1</button>
+              <button class="cb"          data-val="2"   aria-label="2">2</button>
+              <button class="cb"          data-val="3"   aria-label="3">3</button>
+              <button class="cb fn"       data-val="Ans" aria-label="Last answer">Ans</button>
+              <button class="cb eq"       data-val="="   aria-label="Equals">=</button>
+
+              <button class="cb zero"     data-val="0"   aria-label="0">0</button>
+              <button class="cb"          data-val="."   aria-label="Decimal point">.</button>
+              <button class="cb fn"       data-val="EE"  aria-label="Scientific notation">EE</button>
+            </div>
+          </div>
+
+          <!-- Keyboard hints bar -->
+          <div class="kb-hints" aria-hidden="true">
+            <span class="kb-hint"><kbd class="kb-key">Enter</kbd> evaluate</span>
+            <span class="kb-hint"><kbd class="kb-key">Esc</kbd> clear</span>
+            <span class="kb-hint"><kbd class="kb-key">⌫</kbd> delete</span>
+            <span class="kb-hint"><kbd class="kb-key">s</kbd> sin</span>
+            <span class="kb-hint"><kbd class="kb-key">c</kbd> cos</span>
+            <span class="kb-hint"><kbd class="kb-key">t</kbd> tan</span>
+            <span class="kb-hint"><kbd class="kb-key">l</kbd> log</span>
+            <span class="kb-hint"><kbd class="kb-key">n</kbd> ln</span>
+            <span class="kb-hint"><kbd class="kb-key">r</kbd> √</span>
+            <span class="kb-hint"><kbd class="kb-key">p</kbd> π</span>
+          </div>
+        </div>
+
+        <!-- Sidebar: History + Memory -->
+        <div class="calc-sidebar">
+          <aside class="calc-history" aria-label="Calculation history">
+            <div class="history-header">
+              <div class="history-header-left">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>History</span>
+              </div>
+              <button class="btn-clear-hist" id="btn-clear-hist" aria-label="Clear history">Clear</button>
+            </div>
+            <div class="history-list" id="history-list" role="log" aria-label="Recent calculations">
+              <div class="history-empty" id="history-empty">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <p>No calculations yet.<br>History shows here.</p>
+              </div>
+            </div>
+          </aside>
+          <aside class="memory-card" aria-label="Memory register">
+            <div class="memory-header">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              <span>Memory</span>
+            </div>
+            <div class="memory-value empty" id="memory-display">Empty</div>
+          </aside>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="why-us section" id="why-us" aria-labelledby="whyus-heading">
+  <div class="container">
+    <header class="section-header reveal">
+      <span class="label">Why CalcFlow Scientific</span>
+      <h2 id="whyus-heading" class="display-lg">Not all calculators are equal</h2>
+      <p class="body-lg">Most tools were built for completion, not craft. Here's how we compare.</p>
+    </header>
+    <div class="grid-3">
+      <article class="compare-card winner reveal">
+        <div class="compare-header">
+          <div class="compare-icon good" aria-hidden="true">⚡</div>
+          <div>
+            <h3>CalcFlow Scientific</h3>
+            <span class="tag tag-green">Recommended</span>
+          </div>
+        </div>
+        <ul class="compare-list" role="list">
+          <li><span class="check">✓</span>20+ scientific functions built-in</li>
+          <li><span class="check">✓</span>Real-time expression preview</li>
+          <li><span class="check">✓</span>Memory registers MC/MR/M+/M−</li>
+          <li><span class="check">✓</span>Safe custom parser, no eval()</li>
+          <li><span class="check">✓</span>Full keyboard + Deg/Rad toggle</li>
+          <li><span class="check">✓</span>History with one-click reuse</li>
+          <li><span class="check">✓</span>Polished dark &amp; light theme</li>
+        </ul>
+      </article>
+      <article class="compare-card reveal">
+        <div class="compare-header">
+          <div class="compare-icon meh" aria-hidden="true">📱</div>
+          <div>
+            <h3>Phone Calculator</h3>
+            <span class="tag tag-amber">Acceptable</span>
+          </div>
+        </div>
+        <ul class="compare-list" role="list">
+          <li><span class="check">✓</span>Fast on mobile</li>
+          <li><span class="meh-icon">~</span>Basic scientific functions (swipe)</li>
+          <li><span class="cross">✗</span>No calculation history</li>
+          <li><span class="cross">✗</span>No keyboard support on desktop</li>
+          <li><span class="cross">✗</span>No expression preview</li>
+          <li><span class="cross">✗</span>No memory registers</li>
+        </ul>
+      </article>
+      <article class="compare-card reveal">
+        <div class="compare-header">
+          <div class="compare-icon bad" aria-hidden="true">🌐</div>
+          <div>
+            <h3>Generic Web Calc</h3>
+            <span class="tag tag-red">Frustrating</span>
+          </div>
+        </div>
+        <ul class="compare-list" role="list">
+          <li><span class="meh-icon">~</span>Basic arithmetic works</li>
+          <li><span class="cross">✗</span>Cluttered with ads</li>
+          <li><span class="cross">✗</span>Uses eval() unsafely</li>
+          <li><span class="cross">✗</span>Broken mobile layout</li>
+          <li><span class="cross">✗</span>No dark mode</li>
+          <li><span class="cross">✗</span>No real keyboard support</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section section" id="faq" aria-labelledby="faq-heading">
+  <div class="container">
+    <header class="section-header reveal">
+      <span class="label">FAQ</span>
+      <h2 id="faq-heading" class="display-lg">Quick answers</h2>
+    </header>
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Is CalcFlow Scientific free?<span class="faq-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Yes — completely. No account, no paywall, no ads. Open it, calculate, done. Every function is available immediately.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">What keyboard shortcuts are available?<span class="faq-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Type digits and operators naturally. <strong>Enter</strong> or <strong>=</strong> evaluates. <strong>Escape</strong> clears. <strong>Backspace</strong> deletes the last character. Scientific shortcuts: <strong>s</strong> for sin, <strong>c</strong> for cos, <strong>t</strong> for tan, <strong>l</strong> for log, <strong>n</strong> for ln, <strong>r</strong> for √, <strong>p</strong> for π.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">How does Degrees/Radians work?<span class="faq-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Click the DEG/RAD toggle in the calculator screen. In DEG mode, sin(90) = 1. In RAD mode, the input is treated as radians. The current mode is always shown in the screen header.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">What does the 2nd function button do?<span class="faq-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><div class="faq-a-inner">The 2nd button activates alternate functions. sin becomes arcsin (asin), cos becomes arccos, tan becomes arctan, log becomes 10^x, ln becomes e^x, √x becomes x², and ∛x becomes x³. Press 2nd again to return to primary functions.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">How do memory buttons work?<span class="faq-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><div class="faq-a-inner"><strong>M+</strong> adds the current result to memory. <strong>M−</strong> subtracts it. <strong>MR</strong> recalls the stored value into the display. <strong>MC</strong> clears memory. The M indicator in the screen tells you when memory is active.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Does it handle domain errors?<span class="faq-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Yes. Attempting log(0), log of a negative, √ of negative, factorial of a negative or non-integer, and division by zero all produce specific, readable error messages rather than silent NaN or crashes.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Is my history stored anywhere?<span class="faq-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+        <div class="faq-a"><div class="faq-a-inner">History is session-only and never sent to a server. It disappears when you close the tab. Your calculations are entirely private.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta" aria-labelledby="cta-heading">
+  <div class="container">
+    <div class="final-cta-inner reveal">
+      <span class="label" style="display:block;margin-bottom:.75rem">Ready?</span>
+      <h2 id="cta-heading" class="display-lg">Start calculating, beautifully.</h2>
+      <p class="body-lg">No sign-up. No install. No ads. Just open and compute.</p>
+      <a href="#calculator" class="btn-lg btn-accent">Open the calculator →</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="nav-brand" style="font-size:1rem">
+        <div class="brand-icon" style="width:26px;height:26px;font-size:.85rem" aria-hidden="true">⚡</div>
+        CalcFlow Scientific
+      </div>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="#features">Features</a>
+        <a href="#calculator">Calculator</a>
+        <a href="#faq">FAQ</a>
+        <a href="#" aria-label="GitHub (placeholder)">GitHub</a>
+      </nav>
+      <p class="footer-copy">© 2026 CalcFlow. Built with care.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   THEME — respects system preference on first load
+   ========================================================= */
+(function(){
+  const html = document.documentElement;
+  const btn  = document.getElementById('theme-toggle');
+  const iconDark  = document.getElementById('theme-icon-dark');
+  const iconLight = document.getElementById('theme-icon-light');
+
+  // Respect system preference
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const stored = localStorage.getItem('cf-theme');
+  let dark = stored ? stored === 'dark' : prefersDark;
+
+  function apply(){
+    html.dataset.theme = dark ? 'dark' : 'light';
+    iconDark.style.display  = dark ? 'block' : 'none';
+    iconLight.style.display = dark ? 'none'  : 'block';
+    localStorage.setItem('cf-theme', dark ? 'dark' : 'light');
+  }
+  btn.addEventListener('click',()=>{ dark=!dark; apply(); });
+  apply();
+})();
+
+/* =========================================================
+   NAVBAR — scroll + active section highlight
+   ========================================================= */
+(function(){
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll',()=> nav.classList.toggle('scrolled', window.scrollY > 20), {passive:true});
+  nav.classList.toggle('scrolled', window.scrollY > 20);
+
+  // Active nav link on scroll
+  const sections = ['features','calculator','why-us','faq'];
+  const links = document.querySelectorAll('.nav-links a[data-nav]');
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        links.forEach(l=>l.classList.remove('active'));
+        const active = document.querySelector(`.nav-links a[data-nav="${e.target.id}"]`);
+        if(active) active.classList.add('active');
+      }
+    });
+  },{threshold:.4});
+  sections.forEach(id=>{ const el=document.getElementById(id); if(el) io.observe(el); });
+})();
+
+/* =========================================================
+   HAMBURGER MENU
+   ========================================================= */
+(function(){
+  const btn  = document.getElementById('hamburger');
+  const menu = document.getElementById('mobile-nav');
+  btn.addEventListener('click',()=>{
+    const open = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+  });
+  menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
+    menu.classList.remove('open');
+    btn.setAttribute('aria-expanded','false');
+  }));
+})();
+
+/* =========================================================
+   SCROLL REVEAL
+   ========================================================= */
+(function(){
+  const els = document.querySelectorAll('.reveal');
+  if(!window.IntersectionObserver){ els.forEach(e=>e.classList.add('visible')); return; }
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
+  },{threshold:.08,rootMargin:'0px 0px -30px 0px'});
+  els.forEach(el=>io.observe(el));
+})();
+
+/* =========================================================
+   FAQ ACCORDION
+   ========================================================= */
+(function(){
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    q.addEventListener('click',()=>{
+      // close others
+      document.querySelectorAll('.faq-item.open').forEach(other=>{
+        if(other !== item){
+          other.classList.remove('open');
+          other.querySelector('.faq-q').setAttribute('aria-expanded','false');
+          other.querySelector('.faq-a').style.maxHeight = '0';
+        }
+      });
+      const open = item.classList.toggle('open');
+      q.setAttribute('aria-expanded', open);
+      a.style.maxHeight = open ? a.scrollHeight + 'px' : '0';
+    });
+  });
+})();
+
+/* =========================================================
+   RIPPLE EFFECT
+   ========================================================= */
+function addRipple(btn, e){
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const x = (e.clientX != null ? e.clientX : rect.left + rect.width/2) - rect.left - size/2;
+  const y = (e.clientY != null ? e.clientY : rect.top  + rect.height/2) - rect.top  - size/2;
+  const r = document.createElement('span');
+  r.className = 'ripple-el';
+  r.style.cssText = `width:${size}px;height:${size}px;left:${x}px;top:${y}px`;
+  btn.appendChild(r);
+  r.addEventListener('animationend',()=>r.remove(),{once:true});
+}
+
+/* =========================================================
+   CALCULATOR ENGINE — safe recursive-descent parser
+   ========================================================= */
+const Calc = (function(){
+
+  // Scientific helpers
+  function factorial(n){
+    if(!Number.isInteger(n) || n < 0) throw new Error('Factorial requires non-negative integer');
+    if(n > 170) throw new Error('Factorial overflow');
+    if(n === 0 || n === 1) return 1;
+    let r = 1; for(let i=2;i<=n;i++) r *= i; return r;
+  }
+
+  function toRad(deg, useRad){ return useRad ? deg : deg * Math.PI / 180; }
+
+  // --- Tokenizer ---
+  // Supports: numbers, +, -, *, /, ^, (, ), %, named functions, named constants
+  function tokenize(expr){
+    const tokens = [];
+    let i = 0;
+    const OPS = {'+':'+','-':'-','−':'-','*':'*','×':'*','/':'/','÷':'/','(':null,')':null,'%':'%','^':'^'};
+
+    while(i < expr.length){
+      const c = expr[i];
+      if(c === ' '){ i++; continue; }
+
+      // Numbers (including scientific notation like 1.5e10)
+      if(/\d/.test(c) || (c==='.' && /\d/.test(expr[i+1]||''))){
+        let num = '';
+        while(i < expr.length && (/[\d.]/.test(expr[i]))){ num += expr[i++]; }
+        // optional exponent
+        if(i < expr.length && (expr[i]==='e'||expr[i]==='E') && /[\d+\-]/.test(expr[i+1]||'')){
+          num += expr[i++];
+          if(expr[i]==='+' || expr[i]==='-') num += expr[i++];
+          while(i < expr.length && /\d/.test(expr[i])) num += expr[i++];
+        }
+        tokens.push({type:'NUM', val:parseFloat(num)});
+        continue;
+      }
+
+      // Named multi-char tokens (functions + constants)
+      const rest = expr.slice(i).toLowerCase();
+      const FN_NAMES = ['asin','acos','atan','sinh','cosh','tanh','sin','cos','tan',
+                        'log','ln','sqrt','cbrt','abs','exp','fact'];
+      const CONST_NAMES = ['pi','π','euler'];
+      let matched = false;
+      for(const fn of FN_NAMES){
+        if(rest.startsWith(fn) && !/[a-z]/i.test(expr[i+fn.length]||'')){
+          tokens.push({type:'FN', val:fn});
+          i += fn.length;
+          matched = true; break;
+        }
+      }
+      if(matched) continue;
+      if(rest.startsWith('mod') && !/[a-z]/i.test(expr[i+3]||'')){
+        tokens.push({type:'OP', val:'mod'});
+        i += 3; continue;
+      }
+      for(const cn of CONST_NAMES){
+        if(rest.startsWith(cn)){
+          tokens.push({type:'CONST', val:cn === 'e' ? 'euler' : cn});
+          i += cn.length; matched = true; break;
+        }
+      }
+      if(matched) continue;
+
+      // Single-char tokens
+      if(c === 'π'){ tokens.push({type:'CONST',val:'pi'}); i++; continue; }
+      if(c === 'e' && !/\d/.test(expr[i-1]||'')){ tokens.push({type:'CONST',val:'euler'}); i++; continue; }
+      if(c === '+'){tokens.push({type:'OP',val:'+'}); i++; continue;}
+      if(c === '-' || c === '−'){tokens.push({type:'OP',val:'-'}); i++; continue;}
+      if(c === '*' || c === '×'){tokens.push({type:'OP',val:'*'}); i++; continue;}
+      if(c === '/' || c === '÷'){tokens.push({type:'OP',val:'/'}); i++; continue;}
+      if(c === '^'){tokens.push({type:'OP',val:'^'}); i++; continue;}
+      if(c === '('){tokens.push({type:'LPAREN'}); i++; continue;}
+      if(c === ')'){tokens.push({type:'RPAREN'}); i++; continue;}
+      if(c === '%'){tokens.push({type:'PERCENT'}); i++; continue;}
+      i++; // skip unknown
+    }
+    return tokens;
+  }
+
+  // --- Recursive descent parser ---
+  // Grammar (with operator precedence):
+  //   expr    = term (('+' | '-') term)*
+  //   term    = power (('*' | '/' | 'mod') power)*
+  //   power   = unary ('^' unary)*   (right-assoc handled by recursion)
+  //   unary   = '-'? postfix
+  //   postfix = primary ('%')?
+  //   primary = NUM | CONST | FN '(' expr ')' | '(' expr ')'
+  function parse(tokens, useRad){
+    let pos = 0;
+    function peek(){ return tokens[pos]; }
+    function consume(){ return tokens[pos++]; }
+
+    function parseExpr(){
+      let left = parseTerm();
+      while(peek() && peek().type==='OP' && (peek().val==='+'||peek().val==='-')){
+        const op = consume().val;
+        const right = parseTerm();
+        left = op==='+' ? left+right : left-right;
+      }
+      return left;
+    }
+    function parseTerm(){
+      let left = parsePower();
+      while(peek() && peek().type==='OP' && (peek().val==='*'||peek().val==='/'||peek().val==='mod')){
+        const op = consume().val;
+        const right = parsePower();
+        if(op==='*') left *= right;
+        else if(op==='mod'){
+          if(right===0) throw new Error('Modulo by zero');
+          left = left % right;
+        } else {
+          if(right===0) throw new Error('Division by zero');
+          left /= right;
+        }
+      }
+      return left;
+    }
+    function parsePower(){
+      let base = parseUnary();
+      if(peek() && peek().type==='OP' && peek().val==='^'){
+        consume();
+        const exp = parseUnary(); // right-assoc: recurse
+        base = Math.pow(base, exp);
+      }
+      return base;
+    }
+    function parseUnary(){
+      if(peek() && peek().type==='OP' && peek().val==='-'){ consume(); return -parsePostfix(); }
+      if(peek() && peek().type==='OP' && peek().val==='+'){ consume(); return parsePostfix(); }
+      return parsePostfix();
+    }
+    function parsePostfix(){
+      let val = parsePrimary();
+      while(peek() && peek().type==='PERCENT'){ consume(); val = val/100; }
+      return val;
+    }
+    function parsePrimary(){
+      const t = peek();
+      if(!t) throw new Error('Unexpected end of expression');
+
+      // Number
+      if(t.type==='NUM'){ consume(); return t.val; }
+
+      // Constant
+      if(t.type==='CONST'){
+        consume();
+        if(t.val==='pi') return Math.PI;
+        if(t.val==='euler') return Math.E;
+      }
+
+      // Function
+      if(t.type==='FN'){
+        consume();
+        if(!peek() || peek().type!=='LPAREN') throw new Error(`Expected ( after ${t.val}`);
+        consume(); // LPAREN
+        const arg = parseExpr();
+        if(!peek() || peek().type!=='RPAREN') throw new Error(`Missing ) after ${t.val}(...`);
+        consume(); // RPAREN
+        return applyFn(t.val, arg, useRad);
+      }
+
+      // Parenthesized expression
+      if(t.type==='LPAREN'){
+        consume();
+        const val = parseExpr();
+        if(!peek() || peek().type!=='RPAREN') throw new Error('Missing closing )');
+        consume();
+        return val;
+      }
+
+      throw new Error('Unexpected token: ' + JSON.stringify(t));
+    }
+
+    const result = parseExpr();
+    if(pos < tokens.length) throw new Error('Unexpected token after expression');
+    return result;
+  }
+
+  function applyFn(fn, arg, useRad){
+    switch(fn){
+      case 'sin':  return Math.sin(toRad(arg, useRad));
+      case 'cos':  return Math.cos(toRad(arg, useRad));
+      case 'tan': {
+        const r = toRad(arg, useRad);
+        // detect undefined (90°, 270°, ...)
+        const cosV = Math.cos(r);
+        if(Math.abs(cosV) < 1e-14) throw new Error('tan undefined at this angle');
+        return Math.sin(r)/cosV;
+      }
+      case 'asin': {
+        if(arg < -1 || arg > 1) throw new Error('asin domain error: input must be in [-1, 1]');
+        const r = Math.asin(arg);
+        return useRad ? r : r * 180 / Math.PI;
+      }
+      case 'acos': {
+        if(arg < -1 || arg > 1) throw new Error('acos domain error: input must be in [-1, 1]');
+        const r = Math.acos(arg);
+        return useRad ? r : r * 180 / Math.PI;
+      }
+      case 'atan': { const r = Math.atan(arg); return useRad ? r : r*180/Math.PI; }
+      case 'sinh': return Math.sinh(arg);
+      case 'cosh': return Math.cosh(arg);
+      case 'tanh': return Math.tanh(arg);
+      case 'log':  if(arg <= 0) throw new Error('log domain error: must be > 0'); return Math.log10(arg);
+      case 'ln':   if(arg <= 0) throw new Error('ln domain error: must be > 0'); return Math.log(arg);
+      case 'sqrt': if(arg < 0)  throw new Error('√ of negative number'); return Math.sqrt(arg);
+      case 'cbrt': return Math.cbrt(arg);
+      case 'abs':  return Math.abs(arg);
+      case 'exp':  return Math.exp(arg);
+      case 'fact': return factorial(arg);
+      default: throw new Error(`Unknown function: ${fn}`);
+    }
+  }
+
+  function formatResult(n){
+    if(!isFinite(n)) throw new Error('Result is not finite');
+    // Use toPrecision to remove floating point noise, then strip trailing zeros
+    const clean = parseFloat(n.toPrecision(14));
+    // Scientific notation for very large / very small
+    if(Math.abs(clean) >= 1e15 || (Math.abs(clean) < 1e-7 && clean !== 0)){
+      return clean.toExponential(8).replace(/\.?0+e/, 'e');
+    }
+    return clean.toString();
+  }
+
+  function evaluate(expr, useRad){
+    if(!expr || !expr.trim()) return '0';
+    const tokens = tokenize(expr);
+    if(tokens.length === 0) return '0';
+    const result = parse(tokens, useRad);
+    return formatResult(result);
+  }
+
+  return { evaluate };
+})();
+
+/* =========================================================
+   CALCULATOR UI
+   ========================================================= */
+(function(){
+  const displayEl  = document.getElementById('calc-display');
+  const exprEl     = document.getElementById('calc-expr');
+  const histList   = document.getElementById('history-list');
+  const histEmpty  = document.getElementById('history-empty');
+  const btnCopy    = document.getElementById('btn-copy');
+  const btnClearH  = document.getElementById('btn-clear-hist');
+  const degRadBtn  = document.getElementById('deg-rad');
+  const memDisplay = document.getElementById('memory-display');
+  const memInd     = document.getElementById('mem-indicator');
+  const sciPanel   = document.getElementById('sci-panel');
+  const btn2nd     = document.getElementById('btn-2nd');
+  const modeSci    = document.getElementById('mode-sci');
+  const modeStd    = document.getElementById('mode-std');
+
+  // State
+  let expression   = '';
+  let lastResult   = '';  // Ans
+  let justEvaluated= false;
+  let useRad       = false;
+  let secondMode   = false;
+  let memory       = null;
+  let history      = [];
+  let errorMsg     = '';
+
+  // Second-mode label map
+  const secondLabels = {
+    'sci-sin':  ['sin',  'asin'],
+    'sci-cos':  ['cos',  'acos'],
+    'sci-tan':  ['tan',  'atan'],
+    'sci-log':  ['log',  '10x'],
+    'sci-ln':   ['ln',   'exp'],
+    'sci-sqrt': ['√x',   'x²'],
+    'sci-cbrt': ['∛x',   'x³'],
+    'sci-x2':   ['x²',   '√x'],
+    'sci-x3':   ['x³',   'x²'],
+    'sci-exp':  ['eˣ',   'ln'],
+    'sci-10x':  ['10ˣ',  'log'],
+  };
+  const secondData = {
+    'sin':  'asin',  'cos': 'acos', 'tan': 'atan',
+    'log':  '10x',   'ln':  'exp',
+    'sqrt': 'x2',    'cbrt':'x3',
+    'x2':   'sqrt',  'x3':  'x2',
+    'exp':  'ln',    '10x': 'log',
+  };
+
+  // Mode toggle
+  modeSci.addEventListener('click',()=>{
+    sciPanel.classList.remove('hidden');
+    modeSci.classList.add('active'); modeSci.setAttribute('aria-pressed','true');
+    modeStd.classList.remove('active'); modeStd.setAttribute('aria-pressed','false');
+  });
+  modeStd.addEventListener('click',()=>{
+    sciPanel.classList.add('hidden');
+    modeStd.classList.add('active'); modeStd.setAttribute('aria-pressed','true');
+    modeSci.classList.remove('active'); modeSci.setAttribute('aria-pressed','false');
+  });
+
+  // Deg/Rad toggle
+  degRadBtn.addEventListener('click',()=>{
+    useRad = !useRad;
+    degRadBtn.textContent = useRad ? 'RAD' : 'DEG';
+    render();
+  });
+
+  // 2nd mode toggle
+  btn2nd.addEventListener('click',()=>{
+    secondMode = !secondMode;
+    btn2nd.setAttribute('aria-pressed', secondMode);
+    btn2nd.classList.toggle('second-active', secondMode);
+    // update sci button labels
+    for(const [id, [primary, second]] of Object.entries(secondLabels)){
+      const el = document.getElementById(id);
+      if(el) el.textContent = secondMode ? second : primary;
+    }
+    // update data-sci values
+    document.querySelectorAll('.csb[data-sci]').forEach(b=>{
+      const val = b.dataset.sci;
+      if(secondMode && secondData[val]){
+        b.dataset.sci = secondData[val];
+        b.dataset.sciOrig = val;
+      } else if(!secondMode && b.dataset.sciOrig){
+        b.dataset.sci = b.dataset.sciOrig;
+        delete b.dataset.sciOrig;
+      }
+    });
+  });
+
+  /* ---- Render ---- */
+  function render(){
+    const raw = expression === '' ? '0' : expression;
+    displayEl.classList.remove('error','result');
+    exprEl.textContent = '';
+
+    if(expression && !justEvaluated){
+      try{
+        const preview = Calc.evaluate(expression, useRad);
+        if(preview !== expression){
+          exprEl.textContent = expression;
+          displayEl.textContent = formatDisplay(preview);
+          displayEl.classList.add('result');
+          return;
+        }
+      }catch(e){}
+    }
+    displayEl.textContent = formatDisplay(raw);
+  }
+
+  function formatDisplay(str){
+    if(str.length > 22) return str.slice(0,22) + '…';
+    return str;
+  }
+
+  /* ---- Error display ---- */
+  function showError(msg){
+    errorMsg = msg;
+    displayEl.textContent = msg || 'Error';
+    displayEl.classList.add('error');
+    exprEl.textContent = expression;
+    setTimeout(()=>{
+      displayEl.classList.remove('error');
+      displayEl.textContent = formatDisplay(expression || '0');
+    }, 2000);
+  }
+
+  /* ---- History ---- */
+  function pushHistory(expr, result){
+    history.unshift({expr, result, ts: Date.now()});
+    if(history.length > 20) history.pop();
+    renderHistory();
+  }
+
+  function renderHistory(){
+    histEmpty.style.display = history.length ? 'none' : 'block';
+    histList.querySelectorAll('.history-item').forEach(el=>el.remove());
+    history.forEach(item=>{
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      div.setAttribute('role','button');
+      div.setAttribute('tabindex','0');
+      div.setAttribute('aria-label',`Reuse: ${item.expr} = ${item.result}`);
+      div.innerHTML = `
+        <div class="history-expr mono">${escHtml(item.expr)}</div>
+        <div class="history-result">${escHtml(item.result)}</div>
+        <div class="history-use">↵ Use this result</div>`;
+      div.addEventListener('click',()=>{
+        expression = item.result;
+        lastResult = item.result;
+        justEvaluated = true;
+        render();
+      });
+      div.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') div.click(); });
+      histList.appendChild(div);
+    });
+  }
+
+  function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  /* ---- Memory ---- */
+  function updateMemory(){
+    if(memory === null){
+      memDisplay.textContent = 'Empty';
+      memDisplay.className = 'memory-value empty';
+      memInd.classList.remove('visible');
+    } else {
+      memDisplay.textContent = memory;
+      memDisplay.className = 'memory-value';
+      memInd.classList.add('visible');
+    }
+  }
+
+  /* ---- Evaluate ---- */
+  function evaluate(){
+    if(!expression) return;
+    try{
+      const result = Calc.evaluate(expression, useRad);
+      pushHistory(expression, result);
+      exprEl.textContent = expression + ' =';
+      displayEl.textContent = formatDisplay(result);
+      displayEl.classList.remove('error');
+      displayEl.classList.add('result');
+      lastResult = result;
+      expression = result;
+      justEvaluated = true;
+    }catch(e){
+      showError(e.message);
+    }
+  }
+
+  /* ---- Core input handler ---- */
+  function handleInput(val){
+    const ops = ['+','−','×','÷','+','-','*','/','^'];
+    const internalOps = {'−':'-','×':'*','÷':'/'};
+
+    if(val === 'AC'){
+      expression = ''; justEvaluated = false; errorMsg = ''; render(); return;
+    }
+    if(val === 'DEL'){
+      if(justEvaluated){ expression=''; justEvaluated=false; render(); return; }
+      // Remove last token smartly (handles multi-char like "sin(")
+      if(expression.endsWith('sin(')||expression.endsWith('cos(')||expression.endsWith('tan(')||
+         expression.endsWith('log(')||expression.endsWith('ln(')||expression.endsWith('sqrt(')||
+         expression.endsWith('cbrt(')||expression.endsWith('abs(')||expression.endsWith('exp(')||
+         expression.endsWith('asin(')||expression.endsWith('acos(')||expression.endsWith('atan(')){
+        const m = expression.match(/[a-z]+\($/i);
+        if(m) expression = expression.slice(0, -m[0].length);
+      } else if(expression.endsWith('mod')){
+        expression = expression.slice(0,-3);
+      } else {
+        expression = expression.slice(0,-1);
+      }
+      justEvaluated = false;
+      render(); return;
+    }
+    if(val === '=') { evaluate(); return; }
+
+    if(val === '±'){
+      // Toggle sign of last numeric token
+      const m = expression.match(/(^|[^0-9.])(-?)(\d+\.?\d*)$/);
+      if(m){
+        const start = m.index + m[1].length;
+        const before = expression.slice(0, start);
+        const num = m[2] + m[3];
+        expression = before + (m[2] === '-' ? m[3] : '-' + m[3]);
+      } else if(expression.startsWith('-')){
+        expression = expression.slice(1);
+      } else if(expression) {
+        expression = '-' + expression;
+      }
+      justEvaluated = false;
+      render(); return;
+    }
+
+    // Ans key
+    if(val === 'Ans'){
+      if(lastResult){
+        if(justEvaluated){ expression=''; justEvaluated=false; }
+        expression += lastResult;
+        render();
+      }
+      return;
+    }
+
+    // EE (scientific notation shortcut)
+    if(val === 'EE'){
+      if(justEvaluated) justEvaluated = false;
+      expression += 'e';
+      render(); return;
+    }
+
+    // Scientific functions
+    const SCI_FNS = {
+      'sin':  'sin(', 'cos':  'cos(', 'tan':  'tan(',
+      'asin': 'asin(','acos': 'acos(','atan': 'atan(',
+      'log':  'log(', 'ln':   'ln(',
+      'sqrt': 'sqrt(','cbrt': 'cbrt(',
+      'abs':  'abs(', 'exp':  'exp(',
+      'fact': 'fact(',
+    };
+    if(SCI_FNS[val]){
+      if(justEvaluated){ justEvaluated=false; }
+      expression += SCI_FNS[val];
+      render(); return;
+    }
+
+    // Power shortcuts
+    if(val === 'x2'){
+      // wrap current token in ( )^2 or just append ^2
+      expression += '^2';
+      justEvaluated = false;
+      render(); return;
+    }
+    if(val === 'x3'){
+      expression += '^3';
+      justEvaluated = false;
+      render(); return;
+    }
+    if(val === 'x^y'){
+      expression += '^';
+      justEvaluated = false;
+      render(); return;
+    }
+    if(val === 'inv1'){
+      // 1/x: wrap current expression in 1/(...)
+      if(expression){
+        expression = '1/(' + expression + ')';
+        justEvaluated = false;
+        render();
+      }
+      return;
+    }
+    if(val === '10x'){
+      expression += '10^(';
+      justEvaluated = false;
+      render(); return;
+    }
+
+    // Memory operations
+    if(val === 'MC'){ memory=null; updateMemory(); return; }
+    if(val === 'MR'){
+      if(memory !== null){
+        if(justEvaluated){ expression=''; justEvaluated=false; }
+        expression += memory;
+        render();
+      }
+      return;
+    }
+    if(val === 'M+' || val === 'M-'){
+      let cur = '0';
+      try{ cur = Calc.evaluate(expression || lastResult || '0', useRad); }
+      catch(e){ return; }
+      const n = parseFloat(cur);
+      if(!isNaN(n)){
+        memory = (memory === null ? 0 : parseFloat(memory));
+        memory = val === 'M+' ? memory + n : memory - n;
+        memory = parseFloat(memory.toPrecision(14)).toString();
+        updateMemory();
+      }
+      return;
+    }
+
+    // Constants
+    if(val === 'π') { val = 'π'; }
+    if(val === 'e' && !(/^\d$/.test(val))){ /* pass through */ }
+
+    // After evaluation: digit starts fresh, op continues
+    if(justEvaluated){
+      const isDigitOrDot = /^[\d.]$/.test(val);
+      const isOp = ops.includes(val);
+      if(isDigitOrDot || val === 'π' || val === '('){
+        expression = '';
+        justEvaluated = false;
+      } else if(isOp){
+        justEvaluated = false;
+        // expression already has lastResult
+      } else {
+        justEvaluated = false;
+      }
+    }
+
+    // Map display chars to internal representation
+    const mapped = internalOps[val] || val;
+
+    // Prevent double operator
+    const lastChar = expression.slice(-1);
+    const displayOps = ['+','-','*','/','^','−','×','÷'];
+    if(displayOps.includes(lastChar) && displayOps.includes(mapped) && mapped !== '('){
+      expression = expression.slice(0,-1) + mapped;
+    } else if(mapped === '.'){
+      // Prevent multiple decimals in current number segment
+      const segments = expression.split(/[+\-×÷*/^(]/);
+      const lastSeg = segments[segments.length-1];
+      if(lastSeg.includes('.')) return render();
+      if(!lastSeg || !/\d$/.test(expression)) expression += '0';
+      expression += '.';
+    } else {
+      expression += mapped;
+    }
+
+    render();
+  }
+
+  /* ---- Standard button clicks ---- */
+  document.querySelectorAll('.cb').forEach(btn=>{
+    btn.addEventListener('click', e=>{ addRipple(btn,e); handleInput(btn.dataset.val); });
+  });
+
+  /* ---- Scientific button clicks ---- */
+  document.querySelectorAll('.csb').forEach(btn=>{
+    btn.addEventListener('click', e=>{ addRipple(btn,e); handleInput(btn.dataset.sci); });
+  });
+
+  /* ---- Keyboard input ---- */
+  document.addEventListener('keydown', e=>{
+    if(e.target.closest('.faq-q, input, textarea')) return;
+    const key = e.key;
+    const ctrl = e.ctrlKey || e.metaKey;
+    if(ctrl) return;
+
+    if(/^[0-9]$/.test(key)){             e.preventDefault(); handleInput(key); flashStd(key); return; }
+    if(key==='.'){                        e.preventDefault(); handleInput('.'); flashStd('.'); return; }
+    if(key==='+'){                        e.preventDefault(); handleInput('+'); flashStd('+'); return; }
+    if(key==='-'){                        e.preventDefault(); handleInput('−'); flashStd('−'); return; }
+    if(key==='*'){                        e.preventDefault(); handleInput('×'); flashStd('×'); return; }
+    if(key==='/'){                        e.preventDefault(); handleInput('÷'); flashStd('÷'); return; }
+    if(key==='%'){                        e.preventDefault(); handleInput('%'); flashStd('%'); return; }
+    if(key==='('){                        e.preventDefault(); handleInput('('); flashStd('('); return; }
+    if(key===')'){                        e.preventDefault(); handleInput(')'); flashStd(')'); return; }
+    if(key==='^'){                        e.preventDefault(); handleInput('^'); return; }
+    if(key==='Enter'||key==='='){         e.preventDefault(); handleInput('='); flashStd('='); return; }
+    if(key==='Backspace'){                e.preventDefault(); handleInput('DEL'); flashStd('DEL'); return; }
+    if(key==='Escape'||key==='Delete'){   e.preventDefault(); handleInput('AC'); flashStd('AC'); return; }
+    // Scientific shortcuts
+    if(key==='s'){ e.preventDefault(); handleInput('sin'); flashSci('sin'); return; }
+    if(key==='c'){ e.preventDefault(); handleInput('cos'); flashSci('cos'); return; }
+    if(key==='t'){ e.preventDefault(); handleInput('tan'); flashSci('tan'); return; }
+    if(key==='l'){ e.preventDefault(); handleInput('log'); flashSci('log'); return; }
+    if(key==='n'){ e.preventDefault(); handleInput('ln');  flashSci('ln');  return; }
+    if(key==='r'){ e.preventDefault(); handleInput('sqrt');flashSci('sqrt');return; }
+    if(key==='p'){ e.preventDefault(); handleInput('π');   flashStd('π');   return; }
+  });
+
+  function flashStd(val){
+    const btn = document.querySelector(`.cb[data-val="${val}"]`);
+    if(!btn) return;
+    btn.classList.add('key-active');
+    setTimeout(()=>btn.classList.remove('key-active'),130);
+  }
+  function flashSci(val){
+    const btn = document.querySelector(`.csb[data-sci="${val}"]`);
+    if(!btn) return;
+    btn.classList.add('key-active');
+    setTimeout(()=>btn.classList.remove('key-active'),130);
+  }
+
+  /* ---- Copy button ---- */
+  btnCopy.addEventListener('click',()=>{
+    // Copy the true numeric result, not truncated display text
+    const text = (justEvaluated ? lastResult : expression) || displayEl.textContent.replace('…','');
+    if(!navigator.clipboard) return;
+    navigator.clipboard.writeText(text).then(()=>{
+      const orig = btnCopy.innerHTML;
+      btnCopy.textContent = 'Copied!';
+      btnCopy.classList.add('copied');
+      setTimeout(()=>{ btnCopy.innerHTML = orig; btnCopy.classList.remove('copied'); }, 1600);
+    });
+  });
+
+  /* ---- Clear history ---- */
+  btnClearH.addEventListener('click',()=>{ history=[]; renderHistory(); });
+
+  /* ---- Init ---- */
+  render();
+  renderHistory();
+  updateMemory();
+})();
+</script>
+</body>
+</html>
